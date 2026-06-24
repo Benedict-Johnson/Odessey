@@ -35,32 +35,6 @@ graph TD
     W2 -->|Re-queue on Failure| Kafka
 ```
 
-## System Workflow
-
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant A as FastAPI
-    participant DB as PostgreSQL
-    participant K as Kafka
-    participant W as Worker
-
-    C->>A: POST /jobs {task: "send_email"}
-    A->>DB: Insert Job (status="queued")
-    DB-->>A: Return Job ID
-    A->>K: Produce message (job_id)
-    A-->>C: 200 OK (Job ID)
-    K->>W: Consume message (job_id)
-    W->>DB: Fetch Job & Update (status="running", claimed_by=Worker_ID)
-    W->>W: Process Task
-    alt Success
-        W->>DB: Update (status="completed")
-    else Failure
-        W->>DB: Update (status="queued", retry_count++)
-        W->>K: Produce message (job_id) for retry
-    end
-```
-
 ## Technology Stack
 
 - **Backend**: Python 3.12, FastAPI
