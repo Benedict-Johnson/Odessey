@@ -5,30 +5,38 @@ from datetime import datetime, UTC
 
 from app.database import SessionLocal
 from app.models import Job
+from app.kafka_consumer import consumer
 
 MAX_RETRIES = 3
 
 WORKER_ID = socket.gethostname()
 
-print("Waiting for database...")
-time.sleep(10)
+print(
+    f"Worker {WORKER_ID} waiting for Kafka messages..."
+)
 
-while True:
+for message in consumer:
+
+    payload = message.value
+
+    job_id = payload["job_id"]
 
     db = SessionLocal()
 
     try:
 
-        job = (
-            db.query(Job)
-            .filter(Job.status == "queued")
-            .with_for_update(skip_locked=True)
-            .first()
-        )
+        job = db.query(Job).filter(
+            Job.id == job_id
+        ).first()
 
         if not job:
+
+            print(
+                f"Worker {WORKER_ID} "
+                f"Job {job_id} not found"
+            )
+
             db.close()
-            time.sleep(2)
             continue
 
         print(
@@ -75,14 +83,15 @@ while True:
 
             if job.retry_count < MAX_RETRIES:
 
-                job.status = "queued"
-                job.claimed_by = None
-
                 print(
                     f"Worker {WORKER_ID} "
-                    f"Retrying Job {job.id} "
-                    f"({job.retry_count}/{MAX_RETRIES})"
+                    f"Retrying Job {job.id}"
                 )
+
+                # Push retry back to Kafka
+                from app.kafka_producer import send_job
+
+                send_job(job.id)
 
             else:
 
@@ -98,5 +107,3 @@ while True:
     finally:
 
         db.close()
-
-    time.sleep(2)
