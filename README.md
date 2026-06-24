@@ -162,7 +162,7 @@ Ensure you have Docker and Docker Compose installed on your system.
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/job-queue.git
+git clone https://github.com/Benedict-Johnson/Odessey.git
 cd job-queue
 
 # Start the distributed system
