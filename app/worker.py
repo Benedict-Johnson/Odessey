@@ -18,6 +18,10 @@ print(
 for message in consumer:
 
     payload = message.value
+    print(
+        f"Worker {WORKER_ID} "
+        f"Partition={message.partition}"
+    )
 
     job_id = payload["job_id"]
 
