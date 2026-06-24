@@ -226,10 +226,6 @@ This architecture is inherently built to scale. To handle a massive influx of jo
 - Utilizing Apache Kafka (KRaft, Producers, Consumer Groups, Partitions).
 - Designing resilient software with retry mechanisms and fault tolerance constraints.
 
-## Resume Impact
-
-This project demonstrates a clear understanding of backend complexities well beyond standard CRUD applications. It showcases the ability to design scalable, asynchronous systems that mimic real-world enterprise architectures, proving deep competence in Python, Distributed Systems, Containerization, and Kafka.
-
 ---
 **Author**  
 *Benedict Johnson*
